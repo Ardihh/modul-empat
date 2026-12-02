@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan 1: Koneksi JDBC — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Latihan 1: Menghubungkan Aplikasi ke MySQL <span class="penanda-todo">TODO 1</span></h1>
+        <p><strong>Berkas dan method:</strong> <code>KoneksiDb.java</code> — method <code>bukaKoneksi()</code>.</p>
+        <p><strong>Konsep terkait:</strong> <a href="konsep.html#jdbc-dasar">JDBC dasar dan penanganan SQLException</a>.</p>
+
+        <h2>Apa yang Harus Terjadi</h2>
+        <ul>
+          <li><code>KoneksiDb.bukaKoneksi()</code> mengembalikan objek <code>Connection</code> yang terhubung ke database <code>lab_kampus_db</code> pada server MySQL lokal (<code>localhost:3306</code>).</li>
+          <li>Baris <code>throw new SQLException(...)</code> sementara dihapus.</li>
+          <li>Deklarasi <code>throws SQLException</code> tetap dipertahankan agar <code>PeminjamanDao</code> dapat menangkap kegagalan koneksi dan mengisi <code>galatTerakhir</code>.</li>
+        </ul>
+
+        <h2>Kerangka Kode</h2>
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>starter/KoneksiDb.java</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="starter/KoneksiDb.java"><code>import java.sql.*;
+
+public class KoneksiDb {
+    public static Connection bukaKoneksi() throws SQLException {
+        // TODO 1 — Hubungkan aplikasi ke database lab_kampus_db di MySQL lokal.
+        // Pertahankan throws SQLException pada deklarasi method.
+        throw new SQLException("Implementasi koneksi JDBC belum diisi (TODO 1).");
+    }
+}</code></pre>
+        </div>
+
+        <h2>Petunjuk Bertingkat</h2>
+        <details class="petunjuk">
+          <summary>Petunjuk 1 — Arah berpikir</summary>
+          <p>Class <code>KoneksiDb</code> berperan sebagai pintu tunggal pembuka koneksi database. Kamu hanya perlu memanggil pabrik koneksi standar JDBC dengan alamat server, nama database, nama pengguna, dan kata sandi MySQL lokalmu.</p>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 2 — Kelas, method, dan langkah</summary>
+          <ol>
+            <li>Gunakan method statis <code>DriverManager.getConnection(url, user, password)</code>.</li>
+            <li>Format URL JDBC untuk MySQL lokal adalah <code>jdbc:mysql://localhost:3306/lab_kampus_db</code>.</li>
+            <li>Langsung kembalikan hasil pemanggilan tersebut dengan <code>return</code> tanpa membungkusnya di blok <code>try/catch</code>.</li>
+          </ol>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 3 — Kerangka dengan inti dikosongkan</summary>
+          <div class="blok-kode">
+            <div class="bilah-kode">
+              <span>Kerangka KoneksiDb.java</span>
+              <button type="button" class="tombol-salin">Salin</button>
+            </div>
+            <pre class="kode-java"><code>public static Connection bukaKoneksi() throws SQLException {
+    String url = "jdbc:mysql://localhost:3306/___";
+    String user = "___";
+    String password = "___";
+    return DriverManager.getConnection(___, ___, ___);
+}</code></pre>
+          </div>
+        </details>
+
+        <h2>Cek Hasil</h2>
+        <p>Jalankan <code>AppMain.java</code>. Pilih salah satu ruang, centang alat tambahan, dan pastikan total durasi bertambah saat <em>Ekstensi Waktu 30 Menit</em> dipilih. Pengujian koneksi ke MySQL akan terlihat langsung setelah Latihan 3 dan 4 selesai.</p>
+
+        <h2>Kesalahan Umum</h2>
+        <ul>
+          <li><strong>Menangkap <code>SQLException</code> lalu mengembalikan <code>null</code>:</strong> jika <code>bukaKoneksi()</code> mengembalikan <code>null</code>, <code>PeminjamanDao</code> akan melempar <code>NullPointerException</code> alih-alih menyimpan pesan galat SQL.</li>
+          <li><strong>Lupa menyertakan driver JAR di <code>lib/</code>:</strong> memicu galat <em>No suitable driver found</em> saat runtime.</li>
+          <li><strong>Nama database salah ketik:</strong> pastikan tertulis <code>lab_kampus_db</code> sesuai berkas SQL.</li>
+        </ul>
+
+        <div class="nav-bawah">
+          <a href="konsep.html">← Sebelumnya: Konsep Dasar</a>
+          <a href="latihan-2.html">Berikutnya: Latihan 2 →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

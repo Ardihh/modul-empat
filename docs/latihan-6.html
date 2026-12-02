@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan 6: Lembar Uji &amp; Debugger — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Latihan 6: Lembar Uji dan Pemeriksaan Debugger</h1>
+        <p>Jalankan aplikasi dengan MySQL lokal aktif, lalu uji kelima skenario di bawah ini. Status centang tersimpan otomatis di peramban ini.</p>
+
+        <h2>1. Checklist Uji Alur Aplikasi</h2>
+        <ul class="daftar-cek">
+          <li>
+            <input type="checkbox" id="uji-1" data-simpan-cek="uji-1">
+            <label for="uji-1"><strong>Riwayat kosong:</strong> Buka <em>Riwayat Peminjaman</em> saat tabel <code>peminjaman</code> belum memiliki baris. Pastikan muncul teks <em>Belum ada data peminjaman.</em> dan tombol <strong>Segarkan</strong> kembali aktif.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="uji-2" data-simpan-cek="uji-2">
+            <label for="uji-2"><strong>Klik ganda tombol Pinjam:</strong> Pilih <em>Lab Jaringan B</em>, isi nama peminjam, centang <em>Proyektor LCD</em> dan <em>Ekstensi Waktu 30 Menit</em> (total 150 menit), lalu klik <strong>Pinjam</strong> dua kali dengan cepat sebelum 15 detik habis. Pastikan hanya satu konfirmasi muncul dan riwayat bertambah tepat satu baris.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="uji-3" data-simpan-cek="uji-3">
+            <label for="uji-3"><strong>Batas 15 detik habis:</strong> Buka dialog konfirmasi baru dan diamkan selama 15 detik. Pastikan dialog menutup otomatis, muncul tepat satu pesan waktu habis, aplikasi kembali ke daftar ruang, dan jumlah baris di database tidak bertambah.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="uji-4" data-simpan-cek="uji-4">
+            <label for="uji-4"><strong>Segarkan dan filter berulang:</strong> Tekan <strong>Segarkan</strong> beberapa kali dan ubah dropdown <em>Filter ruang</em> ke tiap ruang lalu kembali ke <em>Semua ruang</em>. Pastikan baris tidak berlipat dan isi tabel selalu cocok dengan filter terpilih.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="uji-5" data-simpan-cek="uji-5">
+            <label for="uji-5"><strong>Koneksi gagal:</strong> Ubah sementara nama database di <code>KoneksiDb.java</code> menjadi nama yang tidak ada, jalankan ulang, lalu coba simpan dan buka riwayat. Pastikan dialog menampilkan alasan gagal, halaman riwayat mengaktifkan kembali tombol <strong>Segarkan</strong>, dan setelah URL dipulihkan data bisa dibaca lagi.</label>
+          </li>
+        </ul>
+
+        <h2>2. Pemeriksaan Thread di Debugger VS Code</h2>
+        <p>Pastikan kode kamu benar-benar menjalankan akses database di luar Event Dispatch Thread (EDT):</p>
+        <ol>
+          <li>Pasang <em>breakpoint</em> pada baris pemanggilan <code>dao.simpan(data)</code> di <code>SimpanPeminjamanJob.java</code> dan <code>dao.ambilRiwayat(filterRuang)</code> di <code>MuatRiwayatJob.java</code>.</li>
+          <li>Jalankan <code>AppMain.java</code> lewat mode <strong>Debug Java</strong>.</li>
+          <li>Saat eksekusi berhenti di dalam <code>run()</code>, buka panel <strong>Debug Console</strong> dan evaluasi ekspresi: <code>SwingUtilities.isEventDispatchThread()</code>. Hasilnya harus <code>false</code>.</li>
+          <li>Pindahkan breakpoint ke awal method <code>tampilkanSukses(...)</code> di <code>DialogKonfirmasi.java</code> dan <code>terapkanHasil(...)</code> di <code>RiwayatPanel.java</code>.</li>
+          <li>Evaluasi lagi <code>SwingUtilities.isEventDispatchThread()</code> saat berhenti di sana. Hasilnya harus <code>true</code>.</li>
+        </ol>
+
+        <ul class="daftar-cek">
+          <li>
+            <input type="checkbox" id="uji-6" data-simpan-cek="uji-6">
+            <label for="uji-6"><strong>Verifikasi debugger:</strong> <code>isEventDispatchThread()</code> bernilai <code>false</code> di dalam <code>run()</code> dan <code>true</code> di dalam method pembaruan UI.</label>
+          </li>
+        </ul>
+
+        <div class="nav-bawah">
+          <a href="latihan-5.html">← Sebelumnya: Latihan 5</a>
+          <a href="galat.html">Berikutnya: Daftar Galat →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

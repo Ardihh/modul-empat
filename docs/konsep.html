@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konsep Dasar — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Konsep Dasar Thread dan JDBC di Java Swing</h1>
+        <p>Halaman ini merangkum konsep inti yang dipakai di keenam latihan. Baca bagian yang relevan sebelum mengerjakan masing-masing <code>TODO</code>.</p>
+
+        <h2 id="edt">1. Event Dispatch Thread (EDT) dan Thread Pekerja</h2>
+        <p><strong>Event Dispatch Thread (EDT)</strong> adalah thread tunggal di Java Swing yang bertugas menggambar komponen, membaca klik tombol, dan menjalankan listener antarmuka. Karena sifatnya tunggal, ada dua aturan utama yang wajib dipatuhi:</p>
+        <ul>
+          <li><strong>Jangan jalankan query database di EDT.</strong> Koneksi jaringan dan query MySQL bisa memakan ratusan milidetik hingga beberapa detik. Selama EDT sibuk menjalankan query, jendela tidak bisa menggambar ulang dan semua klik pengguna tertahan (aplikasi tampak beku).</li>
+          <li><strong>Jangan ubah komponen Swing dari thread pekerja.</strong> Komponen Swing tidak dirancang aman untuk diakses bersamaan dari banyak thread (<em>not thread-safe</em>). Mengubah teks label atau isi tabel langsung dari thread pekerja dapat memicu tampilan tidak konsisten atau error acak.</li>
+        </ul>
+
+        <h3>Simulasi 1: Garis Waktu EDT vs Thread Pekerja</h3>
+        <p>Bandingkan apa yang terjadi saat pekerjaan database berjalan langsung di EDT versus saat dipindahkan ke thread pekerja. Pilih mode, tekan <strong>Mulai kerja database</strong>, lalu tekan <strong>Klik tombol UI</strong> beberapa kali.</p>
+        <div id="sim-edt" class="kotak-simulasi">
+          <div class="sim-kontrol">
+            <label for="sim-edt-mode">Mode eksekusi:
+              <select id="sim-edt-mode">
+                <option value="edt">Kerja di EDT (salah)</option>
+                <option value="pekerja" selected>Kerja di thread pekerja (benar)</option>
+              </select>
+            </label>
+            <label for="sim-edt-durasi">Durasi query:
+              <select id="sim-edt-durasi">
+                <option value="1200">1,2 detik</option>
+                <option value="2200" selected>2,2 detik</option>
+                <option value="3200">3,2 detik</option>
+              </select>
+            </label>
+          </div>
+          <div class="sim-kontrol">
+            <button type="button" id="sim-edt-mulai" class="sim-tombol">Mulai kerja database</button>
+            <button type="button" id="sim-edt-klik" class="sim-tombol sekunder">Klik tombol UI</button>
+            <button type="button" id="sim-edt-reset" class="sim-tombol sekunder">Reset</button>
+            <span id="sim-edt-jumlah-klik">Klik diproses: 0</span>
+          </div>
+
+          <div class="sim-jalur">
+            <div class="sim-label-jalur">
+              <span>Jalur EDT (UI &amp; Klik)</span>
+              <span id="sim-label-edt">SIAP</span>
+            </div>
+            <div class="sim-rel"><div id="sim-batang-edt" class="sim-batang"></div></div>
+          </div>
+
+          <div class="sim-jalur">
+            <div class="sim-label-jalur">
+              <span>Jalur Thread Pekerja (JDBC)</span>
+              <span id="sim-label-pekerja">DIAM</span>
+            </div>
+            <div class="sim-rel"><div id="sim-batang-pekerja" class="sim-batang"></div></div>
+          </div>
+
+          <div id="sim-edt-status" class="sim-status" aria-live="polite"></div>
+        </div>
+
+        <h2 id="start-vs-run">2. <code>start()</code> vs <code>run()</code></h2>
+        <p>Memanggil <code>job.run()</code> secara langsung hanyalah pemanggilan method biasa di thread yang sedang aktif (EDT). Akibatnya, tidak ada thread baru yang dibuat dan UI tetap membeku. Sebaliknya, memanggil <code>thread.start()</code> meminta JVM membuat thread sistem baru lalu mengeksekusi method <code>run()</code> di thread baru tersebut.</p>
+
+        <h2 id="runnable-vs-thread">3. <code>implements Runnable</code> vs <code>extends Thread</code></h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Pendekatan</th>
+              <th>Kapan Dipilih</th>
+              <th>Contoh di Modul Ini</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>implements Runnable</code></td>
+              <td>Memisahkan tugas (apa yang dikerjakan) dari mekanisme thread; kelas tetap bebas mewarisi kelas lain (<code>extends</code>).</td>
+              <td><code>SimpanPeminjamanJob</code> (Latihan 3a)</td>
+            </tr>
+            <tr>
+              <td><code>extends Thread</code></td>
+              <td>Ketika satu kelas khusus memang merepresentasikan satu alur eksekusi tersendiri dan tidak perlu mewarisi kelas lain.</td>
+              <td><code>MuatRiwayatJob</code> (Latihan 4a)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 id="invoke-later">4. <code>SwingUtilities.invokeLater(...)</code></h2>
+        <p><strong>SwingUtilities.invokeLater(Runnable)</strong> menaruh sebuah potongan kode ke dalam antrean peristiwa milik EDT agar dieksekusi setelah thread pekerja selesai mengambil atau menyimpan data. Dengan cara ini, akses database tetap berada di thread pekerja, sementara pembaruan komponen Swing (<code>JLabel</code>, <code>JTable</code>, <code>JDialog</code>) tetap aman di EDT.</p>
+
+        <div class="kotak-luar">
+          <div class="kotak-judul">Di luar modul ini: <code>SwingWorker</code></div>
+          <p>Pada proyek Swing yang lebih besar, Java menyediakan kelas utilitas <code>SwingWorker&lt;T, V&gt;</code> yang membungkus thread latar belakang dan pembaruan EDT sekaligus. Di modul ini kita memakai <code>Thread</code>, <code>Runnable</code>, dan <code>invokeLater</code> secara eksplisit agar mekanisme perpindahan antar-thread terlihat jelas.</p>
+        </div>
+
+        <h2 id="timer-nanotime">5. Batas Waktu dengan Swing <code>Timer</code> dan <code>System.nanoTime()</code></h2>
+        <p><strong>Swing <code>Timer</code></strong> (<code>javax.swing.Timer</code>) menembakkan <code>ActionEvent</code> secara berkala langsung di EDT, sehingga aman dipakai untuk memperbarui label hitung mundur tanpa membuat thread tambahan. Untuk menghitung sisa waktu secara akurat, gunakan <code>System.nanoTime()</code>—penghitung waktu monotonik yang tidak terpengaruh perubahan jam sistem.</p>
+        <p>Saat pengguna menekan tombol konfirmasi, hentikan timer dan nonaktifkan tombol seketika sebelum memulai thread pekerja. Langkah ini mencegah tombol ditekan dua kali dalam jeda sepersekian detik (klik ganda).</p>
+
+        <h2 id="penanda-permintaan">6. Membuang Hasil Permintaan Lama &amp; Tiga Keadaan Baca</h2>
+        <p>Jika pengguna mengganti filter ruang atau menekan <strong>Segarkan</strong> sebelum permintaan sebelumnya selesai, dua thread bisa berjalan bersamaan dan hasil yang lebih lama bisa tiba paling akhir. Untuk mencegah tabel menampilkan data usang, tiap permintaan diberi nomor urut yang dicocokkan kembali di EDT sebelum tabel diubah.</p>
+        <p>Saat hasil baca terbaru tiba di EDT, tangani tiga keadaan secara tegas:</p>
+        <ol>
+          <li><strong>Gagal (<code>null</code>):</strong> query gagal atau koneksi putus; tampilkan pesan galat yang jelas.</li>
+          <li><strong>Kosong (daftar berukuran 0):</strong> query berhasil namun belum ada baris; biarkan tabel kosong dan beri keterangan.</li>
+          <li><strong>Berisi:</strong> masukkan setiap baris ke model tabel dan tampilkan ringkasan jumlahnya.</li>
+        </ol>
+
+        <h2 id="jdbc-dasar">7. JDBC Dasar dan Transaksi Sederhana</h2>
+        <ul>
+          <li><strong><code>DriverManager.getConnection(url, user, pass)</code>:</strong> membuka koneksi ke server database.</li>
+          <li><strong><code>PreparedStatement</code>:</strong> menyiapkan perintah SQL berparameter (<code>?</code>) untuk mencegah SQL injection dan memudahkan pengisian nilai.</li>
+          <li><strong>Try-with-resources:</strong> blok <code>try (Connection c = ...; PreparedStatement s = ...)</code> menutup koneksi dan statement otomatis meskipun terjadi <code>SQLException</code>.</li>
+          <li><strong>Transaksi (<code>commit</code> dan <code>rollback</code>):</strong> saat menyimpan ke dua tabel (<code>peminjaman</code> dan <code>peminjaman_alat</code>), <code>conn.setAutoCommit(false)</code> memastikan keduanya berhasil bersama (<code>commit()</code>) atau dibatalkan bersama jika salah satu gagal (<code>rollback()</code>).</li>
+        </ul>
+
+        <h2 id="debugger">8. Memeriksa Thread di Debugger VS Code</h2>
+        <p>Untuk membuktikan kode benar-benar berjalan di thread yang tepat, pasang <em>breakpoint</em> di dalam <code>run()</code> lalu jalankan lewat <strong>Debug Java</strong>. Saat berhenti di breakpoint, ketik ekspresi berikut di <strong>Debug Console</strong>:</p>
+        <p><code>SwingUtilities.isEventDispatchThread()</code></p>
+        <p>Di dalam <code>run()</code> milik thread pekerja nilainya harus <code>false</code>, sedangkan di dalam method yang dipanggil lewat <code>invokeLater(...)</code> nilainya harus <code>true</code>.</p>
+
+        <div class="nav-bawah">
+          <a href="persiapan.html">← Sebelumnya: Persiapan Lingkungan</a>
+          <a href="latihan-1.html">Berikutnya: Latihan 1 →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

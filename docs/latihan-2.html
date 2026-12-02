@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan 2: Batas Waktu 15 Detik — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Latihan 2: Batas Waktu 15 Detik di Dialog Konfirmasi <span class="penanda-todo">TODO 2</span></h1>
+        <p><strong>Berkas dan method:</strong> <code>DialogKonfirmasi.java</code> — method <code>hitungMundur()</code>.</p>
+        <p><strong>Konsep terkait:</strong> <a href="konsep.html#timer-nanotime">Batas waktu dengan Swing Timer dan System.nanoTime()</a>.</p>
+
+        <h2>Apa yang Harus Terjadi</h2>
+        <ul>
+          <li>Method <code>buka()</code> sudah menyimpan waktu berakhir di <code>batasAkhirNanos</code> (15 detik ke depan), menyalakan <code>masihAktif</code>, dan menjalankan <code>timerHitung</code> setiap 100 ms.</li>
+          <li>Jika <code>masihAktif</code> sudah <code>false</code>, <code>hitungMundur()</code> harus langsung mengembalikan <code>false</code> agar dialog tidak memunculkan pesan waktu habis lebih dari satu kali.</li>
+          <li>Selama sisa detik masih di atas 0, perbarui <code>labelHitungMundur</code> (misalnya <code>"Batas waktu: 7 detik"</code>) dan kembalikan <code>true</code>.</li>
+          <li>Saat sisa detik mencapai 0, panggil <code>hentikanTimer()</code>, tutup dialog dengan <code>dispose()</code>, panggil <code>frame.tampilkanDaftarRuang()</code>, tampilkan satu <code>JOptionPane</code> peringatan bahwa waktu habis, lalu kembalikan <code>false</code>.</li>
+        </ul>
+
+        <h2>Kerangka Kode</h2>
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>starter/DialogKonfirmasi.java (baris 56–73)</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="starter/DialogKonfirmasi.java" data-mulai="56" data-akhir="73"><code>    void buka() {
+        batasAkhirNanos = TimeUnit.SECONDS.toNanos(15L) + System.nanoTime();
+        masihAktif = true;
+        timerHitung.start();
+        setModal(true);
+        setVisible(true);
+    }
+
+    private void hentikanTimer() {
+        masihAktif = false;
+        timerHitung.stop();
+    }
+
+    private boolean hitungMundur() {
+        // TODO 2 — Perbarui labelHitungMundur tiap detak timer dan tangani waktu habis tepat satu kali.
+        return masihAktif;
+    }</code></pre>
+        </div>
+
+        <h2>Petunjuk Bertingkat</h2>
+        <details class="petunjuk">
+          <summary>Petunjuk 1 — Arah berpikir</summary>
+          <p>Hitung selisih antara waktu target (<code>batasAkhirNanos</code>) dan waktu saat ini. Selama selisihnya positif, bulatkan ke atas ke satuan detik penuh agar sisa 0,2 detik tetap terbaca 1 detik. Begitu selisih tidak lagi positif, hentikan timer terlebih dahulu sebelum menutup dialog.</p>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 2 — Kelas, method, dan langkah</summary>
+          <ol>
+            <li>Periksa <code>if (!masihAktif) return false;</code> di baris paling atas.</li>
+            <li>Hitung <code>long sisaNanos = batasAkhirNanos - System.nanoTime();</code>.</li>
+            <li>Bulatkan ke atas ke detik dengan membagi <code>(sisaNanos + 999_999_999L) / 1_000_000_000L</code> ketika <code>sisaNanos &gt; 0</code>, atau <code>0</code> jika tidak.</li>
+            <li>Jika <code>sisaDetik &gt; 0</code>, perbarui <code>labelHitungMundur.setText(...)</code> dan kembalikan <code>true</code>.</li>
+            <li>Jika <code>0</code>, panggil <code>hentikanTimer()</code>, <code>dispose()</code>, <code>frame.tampilkanDaftarRuang()</code>, <code>JOptionPane.showMessageDialog(...)</code>, lalu kembalikan <code>false</code>.</li>
+          </ol>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 3 — Kerangka dengan inti dikosongkan</summary>
+          <div class="blok-kode">
+            <div class="bilah-kode">
+              <span>Kerangka hitungMundur()</span>
+              <button type="button" class="tombol-salin">Salin</button>
+            </div>
+            <pre class="kode-java"><code>private boolean hitungMundur() {
+    if (!masihAktif) {
+        return false;
+    }
+    long sisaNanos = batasAkhirNanos - System.nanoTime();
+    long sisaDetik = sisaNanos <= 0 ? 0 : (sisaNanos + 999_999_999L) / 1_000_000_000L;
+    if (sisaDetik > 0) {
+        labelHitungMundur.setText("Batas waktu: " + ___ + " detik");
+        return true;
+    }
+    hentikanTimer();
+    dispose();
+    frame.tampilkanDaftarRuang();
+    JOptionPane.showMessageDialog(this.frame, "___", "Waktu Habis", JOptionPane.WARNING_MESSAGE);
+    return false;
+}</code></pre>
+          </div>
+        </details>
+
+        <h2>Cek Hasil</h2>
+        <p>Jalankan <code>AppMain.java</code>, isi nama peminjam, klik <strong>Ajukan Peminjaman</strong>, lalu biarkan 15 detik berlalu. Label harus menghitung mundur dari 15 ke 1, lalu dialog menutup otomatis dan muncul tepat satu pesan waktu habis.</p>
+
+        <h2>Kesalahan Umum</h2>
+        <ul>
+          <li><strong>Memakai <code>Thread.sleep(1000)</code> di dalam loop:</strong> akan membekukan dialog di EDT sehingga tombol <strong>Pinjam</strong> tidak bisa diklik.</li>
+          <li><strong>Lupa memanggil <code>hentikanTimer()</code> saat waktu habis:</strong> timer terus menembak tiap 100 ms dan memunculkan dialog peringatan berulang-ulang.</li>
+          <li><strong>Pembagian bulat biasa tanpa pembulatan ke atas:</strong> menyebabkan label menampilkan <code>0 detik</code> selama hampir 1 detik penuh sebelum dialog menutup.</li>
+        </ul>
+
+        <div class="nav-bawah">
+          <a href="latihan-1.html">← Sebelumnya: Latihan 1</a>
+          <a href="latihan-3.html">Berikutnya: Latihan 3 →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

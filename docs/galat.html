@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Galat Umum — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Daftar Galat Umum</h1>
+        <p>Tabel berikut merangkum galat yang dapat muncul saat mengerjakan proyek starter <em>Peminjaman Ruang Lab</em> beserta cara memastikannya.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Gejala</th>
+              <th>Penyebab</th>
+              <th>Cara Memastikan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>No suitable driver found for jdbc:mysql://...</code></td>
+              <td>Berkas JAR MySQL Connector/J belum berada di folder <code>lib/</code> atau belum terbaca oleh classpath proyek.</td>
+              <td>Periksa folder <code>lib/</code> dan pastikan <code>.vscode/settings.json</code> mencantumkan <code>lib/**/*.jar</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Communications link failure</code></td>
+              <td>Server MySQL lokal belum berjalan atau port pada URL JDBC tidak sesuai.</td>
+              <td>Pastikan server MySQL aktif dan mendengarkan pada port <code>3306</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Unknown database 'lab_kampus_db'</code></td>
+              <td>Berkas <code>lab_kampus_db.sql</code> belum diimpor atau nama database pada URL salah ketik.</td>
+              <td>Jalankan <code>SHOW DATABASES;</code> di klien MySQL dan samakan ejaan di <code>KoneksiDb.java</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Access denied for user ...</code></td>
+              <td>Nama pengguna atau kata sandi MySQL di <code>KoneksiDb.bukaKoneksi()</code> tidak cocok dengan konfigurasi lokal.</td>
+              <td>Uji login menggunakan kredensial yang sama lewat terminal <code>mysql -u ... -p</code>.</td>
+            </tr>
+            <tr>
+              <td>Dialog pesan waktu habis muncul berulang kali</td>
+              <td><code>hentikanTimer()</code> tidak dipanggil saat <code>sisaDetik == 0</code> di <code>DialogKonfirmasi.hitungMundur()</code>.</td>
+              <td>Periksa apakah <code>hentikanTimer()</code> dan pemeriksaan <code>if (!masihAktif) return false;</code> sudah ada di awal method.</td>
+            </tr>
+            <tr>
+              <td><code>NullPointerException</code> di <code>RiwayatPanel.terapkanHasil</code></td>
+              <td>Method memanggil <code>baris.isEmpty()</code> sebelum mengecek <code>baris == null</code> ketika query gagal.</td>
+              <td>Pastikan cabang <code>if (baris == null)</code> ditangani lebih dulu sebelum <code>if (baris.isEmpty())</code>.</td>
+            </tr>
+            <tr>
+              <td>Baris tabel riwayat berlipat saat <strong>Segarkan</strong> diklik</td>
+              <td><code>modelTabel.setRowCount(0)</code> lupa dipanggil di <code>RiwayatPanel.muatData()</code>.</td>
+              <td>Periksa apakah <code>modelTabel.setRowCount(0)</code> berada di <code>muatData()</code> sebelum <code>start()</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="nav-bawah">
+          <a href="latihan-6.html">← Sebelumnya: Latihan 6</a>
+          <a href="glosarium.html">Berikutnya: Glosarium →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

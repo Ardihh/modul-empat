@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Persiapan Lingkungan — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Persiapan Lingkungan</h1>
+        <p>Sebelum menyentuh kode latihan, pastikan JDK, server MySQL lokal, dan driver JDBC sudah siap dipakai di VS Code.</p>
+
+        <h2>1. Kebutuhan Perangkat Lunak</h2>
+        <ul>
+          <li><strong>JDK (Java Development Kit)</strong> versi 17 atau lebih baru.</li>
+          <li><strong>MySQL Server</strong> lokal yang sedang berjalan (misalnya bawaan XAMPP, Laragon, atau instalasi MySQL resmi).</li>
+          <li><strong>VS Code</strong> dengan ekstensi <em>Extension Pack for Java</em>.</li>
+          <li><strong>MySQL Connector/J</strong> (berkas <code>.jar</code> driver JDBC). Berkas ini tidak disertakan di dalam zip starter; unduh versi <em>Platform Independent</em> dari halaman resmi <a href="https://dev.mysql.com/downloads/connector/j/" target="_blank" rel="noopener noreferrer">MySQL Connector/J Downloads</a>.</li>
+        </ul>
+
+        <h2>2. Impor Skema Database Latihan</h2>
+        <p>Ekstrak <a href="unduh/Latihan_Peminjaman_Lab.zip" download>Latihan_Peminjaman_Lab.zip</a> ke folder kerja kamu. Di dalamnya terdapat berkas <code>lab_kampus_db.sql</code>.</p>
+        <ol>
+          <li>Buka terminal atau panel phpMyAdmin / MySQL Workbench.</li>
+          <li>Jalankan atau impor <code>lab_kampus_db.sql</code>.</li>
+          <li>Pastikan database <code>lab_kampus_db</code> terbentuk dengan dua tabel: <code>peminjaman</code> dan <code>peminjaman_alat</code>.</li>
+        </ol>
+
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>lab_kampus_db.sql</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre data-sumber="starter/lab_kampus_db.sql"><code>CREATE DATABASE IF NOT EXISTS lab_kampus_db
+    DEFAULT CHARACTER SET = utf8mb4
+    DEFAULT COLLATE = utf8mb4_unicode_ci;
+
+USE lab_kampus_db;
+
+CREATE TABLE IF NOT EXISTS peminjaman (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nama_ruang VARCHAR(100) NOT NULL,
+    nama_peminjam VARCHAR(100) NOT NULL,
+    durasi_menit INT NOT NULL,
+    waktu_pinjam TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS peminjaman_alat (
+    peminjaman_id INT NOT NULL,
+    nama_alat VARCHAR(100) NOT NULL,
+    PRIMARY KEY (peminjaman_id, nama_alat),
+    FOREIGN KEY (peminjaman_id) REFERENCES peminjaman(id) ON DELETE CASCADE
+) ENGINE = InnoDB;</code></pre>
+        </div>
+
+        <h2>3. Pasang JAR MySQL Connector di VS Code</h2>
+        <p>Di dalam folder proyek starter, buat folder bernama <code>lib</code> lalu salin berkas <code>mysql-connector-j-*.jar</code> hasil ekstrak ke dalam <code>lib/</code>.</p>
+        <p>Berkas konfigurasi <code>.vscode/settings.json</code> di proyek starter sudah mengarah ke <code>lib/**/*.jar</code> sehingga VS Code otomatis mengenali driver JDBC saat proyek dibuka.</p>
+
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>.vscode/settings.json</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre data-sumber="starter/.vscode/settings.json"><code>{
+    "java.project.referencedLibraries": [
+        "lib/**/*.jar"
+    ]
+}</code></pre>
+        </div>
+
+        <h2>4. Cara Menjalankan dan Mencari TODO</h2>
+        <ol>
+          <li>Buka folder hasil ekstrak starter di VS Code (<strong>File → Open Folder</strong>).</li>
+          <li>Buka berkas <code>AppMain.java</code>, lalu tekan tombol <strong>Run</strong> di atas method <code>main</code>.</li>
+          <li>Pastikan jendela <em>Sistem Peminjaman Ruang Lab</em> muncul dan durasi total berubah saat kotak centang alat dipilih.</li>
+          <li>Untuk melihat seluruh tugas latihan, tekan <code>Ctrl+Shift+F</code> (atau <code>Cmd+Shift+F</code> di macOS) dan cari kata <code>TODO</code>. Nomor pada <code>TODO</code> cocok dengan nomor halaman latihan di modul ini.</li>
+        </ol>
+
+        <div class="nav-bawah">
+          <a href="index.html">← Sebelumnya: Beranda</a>
+          <a href="konsep.html">Berikutnya: Konsep Dasar →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

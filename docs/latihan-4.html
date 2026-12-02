@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan 4: Riwayat via Thread — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Latihan 4: Membaca Riwayat dengan Turunan Thread <span class="penanda-todo">TODO 4a &amp; 4b</span></h1>
+        <p><strong>Berkas dan method:</strong> <code>MuatRiwayatJob.java</code> (4a) dan <code>RiwayatPanel.java</code> — method <code>muatData()</code> (4b).</p>
+        <p><strong>Konsep terkait:</strong> <a href="konsep.html#runnable-vs-thread">extends Thread</a> dan <a href="konsep.html#invoke-later">SwingUtilities.invokeLater(...)</a>.</p>
+
+        <h2>Bagian 4a: Kelas Turunan Thread</h2>
+        <ul>
+          <li>Tambahkan <code>extends Thread</code> pada deklarasi <code>MuatRiwayatJob</code> dan <code>@Override</code> pada <code>run()</code>.</li>
+          <li>Di dalam <code>run()</code>, buat <code>PeminjamanDao</code> dan panggil <code>dao.ambilRiwayat(filterRuang)</code>.</li>
+          <li>Kirimkan <code>idPermintaan</code>, daftar hasil (bisa <code>null</code> jika gagal), dan <code>dao.galatTerakhir</code> ke <code>panel.terapkanHasil(...)</code> melalui <code>SwingUtilities.invokeLater(...)</code>.</li>
+        </ul>
+
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>starter/MuatRiwayatJob.java</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="starter/MuatRiwayatJob.java"><code>import java.util.*;
+import javax.swing.*;
+
+// TODO 4a — Warisi Thread dan beri @Override pada run().
+class MuatRiwayatJob {
+    private RiwayatPanel panel;
+    private int idPermintaan;
+    private String filterRuang;
+
+    MuatRiwayatJob(RiwayatPanel panel, int idPermintaan, String filterRuang) {
+        this.panel = panel;
+        this.idPermintaan = idPermintaan;
+        this.filterRuang = filterRuang;
+    }
+
+    public void run() {
+        // TODO 4a — Baca daftar riwayat lewat PeminjamanDao di thread pekerja.
+        // Kirim idPermintaan, daftar hasil, dan galatTerakhir ke panel melalui EDT.
+    }
+}</code></pre>
+        </div>
+
+        <h2>Bagian 4b: Memicu Pemuatan di RiwayatPanel</h2>
+        <ul>
+          <li>Naikkan <code>idPermintaanAktif</code> setiap kali <code>muatData()</code> dipanggil (baik saat halaman dibuka, filter berubah, maupun tombol <strong>Segarkan</strong> diklik).</li>
+          <li>Bersihkan baris tabel lama dengan <code>modelTabel.setRowCount(0)</code>.</li>
+          <li>Ubah <code>labelStatus</code> menjadi <code>"Memuat riwayat peminjaman..."</code>, hapus tooltip lama (<code>setToolTipText(null)</code>), dan nonaktifkan <code>tombolSegarkan</code>.</li>
+          <li>Ambil teks filter dari <code>pilihFilter.getSelectedItem()</code>, buat objek <code>MuatRiwayatJob</code>, lalu panggil <code>start()</code>.</li>
+        </ul>
+
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>starter/RiwayatPanel.java (baris 75–79)</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="starter/RiwayatPanel.java" data-mulai="75" data-akhir="79"><code>    void muatData() {
+        // TODO 4b — Naikkan idPermintaanAktif, kosongkan tabel, ubah status,
+        // nonaktifkan tombolSegarkan, lalu jalankan MuatRiwayatJob.
+    }</code></pre>
+        </div>
+
+        <h2>Petunjuk Bertingkat</h2>
+        <details class="petunjuk">
+          <summary>Petunjuk 1 — Arah berpikir</summary>
+          <p>Karena <code>MuatRiwayatJob</code> mewarisi <code>Thread</code>, objeknya langsung memiliki method <code>start()</code> tanpa perlu dibungkus <code>new Thread(...)</code> lagi. Pastikan persiapan tampilan (kosongkan tabel dan kunci tombol) dilakukan di EDT sebelum <code>start()</code> dipanggil.</p>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 2 — Kelas, method, dan langkah</summary>
+          <ol>
+            <li>Di <code>MuatRiwayatJob.run()</code>: simpan <code>List&lt;Object[]&gt; daftar = dao.ambilRiwayat(filterRuang);</code> dan <code>String galat = dao.galatTerakhir;</code> ke variabel lokal sebelum memanggil <code>SwingUtilities.invokeLater(...)</code>.</li>
+            <li>Di <code>RiwayatPanel.muatData()</code>: naikkan <code>idPermintaanAktif++</code>, panggil <code>modelTabel.setRowCount(0)</code>, atur <code>labelStatus</code>, matikan <code>tombolSegarkan</code>, lalu jalankan <code>new MuatRiwayatJob(this, idPermintaanAktif, filter).start()</code>.</li>
+          </ol>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 3 — Kerangka dengan inti dikosongkan</summary>
+          <div class="blok-kode">
+            <div class="bilah-kode">
+              <span>Kerangka MuatRiwayatJob &amp; muatData</span>
+              <button type="button" class="tombol-salin">Salin</button>
+            </div>
+            <pre class="kode-java"><code>// Di MuatRiwayatJob.java
+@Override
+public void run() {
+    PeminjamanDao dao = new PeminjamanDao();
+    List&lt;Object[]&gt; daftar = dao.ambilRiwayat(filterRuang);
+    String galat = dao.galatTerakhir;
+    SwingUtilities.invokeLater(() -> panel.terapkanHasil(___, ___, ___));
+}
+
+// Di RiwayatPanel.java
+void muatData() {
+    idPermintaanAktif++;
+    modelTabel.setRowCount(0);
+    labelStatus.setText("Memuat riwayat peminjaman...");
+    labelStatus.setToolTipText(null);
+    tombolSegarkan.setEnabled(false);
+    String filter = String.valueOf(pilihFilter.getSelectedItem());
+    new MuatRiwayatJob(this, ___, ___).start();
+}</code></pre>
+          </div>
+        </details>
+
+        <h2>Cek Hasil</h2>
+        <p>Setelah Latihan 4 selesai (bersama Latihan 5), membuka halaman <strong>Riwayat Peminjaman</strong> akan menampilkan teks <em>Memuat riwayat peminjaman...</em> sesaat sebelum tabel terisi.</p>
+
+        <h2>Kesalahan Umum</h2>
+        <ul>
+          <li><strong>Lupa menghapus baris lama (<code>setRowCount(0)</code>):</strong> baris lama menumpuk dan terduplikasi setiap kali tombol <strong>Segarkan</strong> ditekan.</li>
+          <li><strong>Menonaktifkan tombol di dalam <code>run()</code>:</strong> perubahan status tombol dari luar EDT tidak aman.</li>
+          <li><strong>Lupa meneruskan <code>filterRuang</code>:</strong> dropdown filter tidak berpengaruh pada query yang dijalankan.</li>
+        </ul>
+
+        <div class="nav-bawah">
+          <a href="latihan-3.html">← Sebelumnya: Latihan 3</a>
+          <a href="latihan-5.html">Berikutnya: Latihan 5 →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

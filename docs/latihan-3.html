@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan 3: Simpan via Runnable — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Latihan 3: Menyimpan Peminjaman dengan Runnable <span class="penanda-todo">TODO 3a &amp; 3b</span></h1>
+        <p><strong>Berkas dan method:</strong> <code>SimpanPeminjamanJob.java</code> (3a) dan <code>DialogKonfirmasi.java</code> — method <code>kirimPeminjaman()</code> (3b).</p>
+        <p><strong>Konsep terkait:</strong> <a href="konsep.html#runnable-vs-thread">implements Runnable</a>, <a href="konsep.html#start-vs-run">start() vs run()</a>, dan <a href="konsep.html#invoke-later">SwingUtilities.invokeLater(...)</a>.</p>
+
+        <h2>Bagian 3a: Tugas Simpan di Thread Pekerja</h2>
+        <ul>
+          <li>Tambahkan <code>implements Runnable</code> pada deklarasi kelas <code>SimpanPeminjamanJob</code> dan <code>@Override</code> pada <code>run()</code>.</li>
+          <li>Di dalam <code>run()</code>, buat satu objek <code>PeminjamanDao</code> dan panggil <code>dao.simpan(data)</code>.</li>
+          <li>Jika hasilnya <code>-1</code>, jadwalkan <code>dialog.tampilkanError(dao.galatTerakhir)</code> lewat <code>SwingUtilities.invokeLater(...)</code>. Jika berhasil (ID &gt; 0), jadwalkan <code>dialog.tampilkanSukses(idBaru)</code> lewat <code>SwingUtilities.invokeLater(...)</code>.</li>
+        </ul>
+
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>starter/SimpanPeminjamanJob.java</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="starter/SimpanPeminjamanJob.java"><code>import javax.swing.*;
+
+// TODO 3a — Implementasikan Runnable dan tambahkan @Override pada run().
+public class SimpanPeminjamanJob {
+    private Peminjaman data;
+    private DialogKonfirmasi dialog;
+
+    SimpanPeminjamanJob(Peminjaman data, DialogKonfirmasi dialog) {
+        this.dialog = dialog;
+        this.data = data;
+    }
+
+    public void run() {
+        // TODO 3a — Jalankan simpan peminjaman lewat PeminjamanDao di thread pekerja.
+        // Kirim hasil sukses atau galat ke dialog melalui SwingUtilities.invokeLater(...).
+    }
+}</code></pre>
+        </div>
+
+        <h2>Bagian 3b: Tombol Pinjam di DialogKonfirmasi</h2>
+        <ul>
+          <li>Pada <code>kirimPeminjaman()</code>, panggil <code>hitungMundur()</code> terlebih dahulu. Jika <code>false</code>, langsung <code>return</code>.</li>
+          <li>Jika masih tepat waktu, panggil <code>hentikanTimer()</code>, nonaktifkan <code>tombolPinjam</code>, dan ubah <code>labelHitungMundur</code> menjadi <code>"Menyimpan peminjaman..."</code>.</li>
+          <li>Buat <code>new Thread(new SimpanPeminjamanJob(data, this))</code> lalu jalankan dengan <code>start()</code>.</li>
+        </ul>
+
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>starter/DialogKonfirmasi.java (baris 74–77)</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="starter/DialogKonfirmasi.java" data-mulai="74" data-akhir="77"><code>    private void kirimPeminjaman() {
+        // TODO 3b — Periksa batas waktu, cegah klik ganda, lalu mulai thread SimpanPeminjamanJob.
+    }</code></pre>
+        </div>
+
+        <h2>Petunjuk Bertingkat</h2>
+        <details class="petunjuk">
+          <summary>Petunjuk 1 — Arah berpikir</summary>
+          <p>Pekerjaan JDBC (<code>dao.simpan</code>) harus terjadi di dalam <code>run()</code> pada thread baru, sedangkan pemanggilan <code>dialog.tampilkanSukses</code> atau <code>dialog.tampilkanError</code> membuka <code>JOptionPane</code> sehingga wajib dipindahkan kembali ke EDT.</p>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 2 — Kelas, method, dan langkah</summary>
+          <ol>
+            <li>Di <code>SimpanPeminjamanJob</code>: simpan nilai kembalian <code>int idBaru = dao.simpan(data);</code>, lalu buat lambda <code>SwingUtilities.invokeLater(() -&gt; { ... });</code> yang memeriksa <code>idBaru == -1</code>.</li>
+            <li>Di <code>kirimPeminjaman()</code>: matikan tombol sebelum memanggil <code>start()</code> supaya klik ganda tidak membuat dua thread penyimpanan.</li>
+          </ol>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 3 — Kerangka dengan inti dikosongkan</summary>
+          <div class="blok-kode">
+            <div class="bilah-kode">
+              <span>Kerangka SimpanPeminjamanJob &amp; kirimPeminjaman</span>
+              <button type="button" class="tombol-salin">Salin</button>
+            </div>
+            <pre class="kode-java"><code>// Di SimpanPeminjamanJob.java
+@Override
+public void run() {
+    PeminjamanDao dao = new PeminjamanDao();
+    int idBaru = dao.simpan(data);
+    SwingUtilities.invokeLater(() -> {
+        if (idBaru == -1) {
+            dialog.tampilkanError(___);
+        } else {
+            dialog.tampilkanSukses(___);
+        }
+    });
+}
+
+// Di DialogKonfirmasi.java
+private void kirimPeminjaman() {
+    if (!hitungMundur()) {
+        return;
+    }
+    hentikanTimer();
+    tombolPinjam.setEnabled(false);
+    labelHitungMundur.setText("Menyimpan peminjaman...");
+    new Thread(new SimpanPeminjamanJob(___, ___)).start();
+}</code></pre>
+          </div>
+        </details>
+
+        <h2>Cek Hasil</h2>
+        <p>Ajukan peminjaman lalu tekan <strong>Pinjam</strong> sebelum 15 detik habis. Muncul pesan sukses beserta nomor ID baru, dan baris baru masuk ke tabel <code>peminjaman</code> (serta <code>peminjaman_alat</code> jika alat dipilih).</p>
+
+        <h2>Kesalahan Umum</h2>
+        <ul>
+          <li><strong>Memanggil <code>job.run()</code> alih-alih <code>new Thread(job).start()</code>:</strong> kode berjalan di EDT sehingga tujuan multi-threading tidak tercapai.</li>
+          <li><strong>Lupa menonaktifkan <code>tombolPinjam</code>:</strong> klik cepat dua kali akan menyimpan dua catatan kembar ke database.</li>
+          <li><strong>Memanggil <code>dialog.tampilkanSukses</code> langsung di dalam <code>run()</code>:</strong> memodifikasi komponen Swing di luar EDT.</li>
+        </ul>
+
+        <div class="nav-bawah">
+          <a href="latihan-2.html">← Sebelumnya: Latihan 2</a>
+          <a href="latihan-4.html">Berikutnya: Latihan 4 →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

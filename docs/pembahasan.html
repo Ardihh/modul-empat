@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembahasan Lengkap — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Pembahasan Lengkap Latihan</h1>
+        <div class="kotak-peringatan">
+          <div class="kotak-judul">Baca setelah mencoba sendiri</div>
+          <p>Halaman ini memuat penyelesaian lengkap untuk skenario <strong>Peminjaman Ruang Laboratorium Kampus</strong>. Gunakan hanya untuk mencocokkan hasil setelah kamu mencoba seluruh latihan secara mandiri.</p>
+        </div>
+
+        <h2>Latihan 1 — <code>KoneksiDb.java</code></h2>
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>solusi/KoneksiDb.java</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="solusi/KoneksiDb.java"><code>import java.sql.*;
+
+public class KoneksiDb {
+    private static final String URL = "jdbc:mysql://localhost:3306/lab_kampus_db";
+    private static final String USER = "root";
+    private static final String PASSWORD = "";
+
+    public static Connection bukaKoneksi() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+}</code></pre>
+        </div>
+
+        <h2>Latihan 2 &amp; 3b — <code>DialogKonfirmasi.java</code></h2>
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>solusi/DialogKonfirmasi.java (baris 69–99)</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="solusi/DialogKonfirmasi.java" data-mulai="69" data-akhir="99"><code>    private boolean hitungMundur() {
+        if (!masihAktif) {
+            return false;
+        }
+        long sisaNanos = batasAkhirNanos - System.nanoTime();
+        long sisaDetik = sisaNanos &lt;= 0 ? 0 : (sisaNanos + 999_999_999L) / 1_000_000_000L;
+        if (sisaDetik &gt; 0) {
+            labelHitungMundur.setText("Batas waktu: " + sisaDetik + " detik");
+            return true;
+        }
+        hentikanTimer();
+        dispose();
+        frame.tampilkanDaftarRuang();
+        JOptionPane.showMessageDialog(
+                frame,
+                "Pengajuan dibatalkan karena batas 15 detik telah habis.",
+                "Waktu Habis",
+                JOptionPane.WARNING_MESSAGE);
+        return false;
+    }
+
+    private void kirimPeminjaman() {
+        if (!hitungMundur()) {
+            return;
+        }
+        hentikanTimer();
+        tombolPinjam.setEnabled(false);
+        labelHitungMundur.setText("Menyimpan peminjaman...");
+        Thread pekerja = new Thread(new SimpanPeminjamanJob(data, this));
+        pekerja.start();
+    }</code></pre>
+        </div>
+
+        <h2>Latihan 3a — <code>SimpanPeminjamanJob.java</code></h2>
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>solusi/SimpanPeminjamanJob.java</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="solusi/SimpanPeminjamanJob.java"><code>import javax.swing.*;
+
+public class SimpanPeminjamanJob implements Runnable {
+    private Peminjaman data;
+    private DialogKonfirmasi dialog;
+
+    SimpanPeminjamanJob(Peminjaman data, DialogKonfirmasi dialog) {
+        this.data = data;
+        this.dialog = dialog;
+    }
+
+    @Override
+    public void run() {
+        PeminjamanDao dao = new PeminjamanDao();
+        int idBaru = dao.simpan(data);
+        SwingUtilities.invokeLater(() -&gt; {
+            if (idBaru == -1) {
+                dialog.tampilkanError(dao.galatTerakhir);
+            } else {
+                dialog.tampilkanSukses(idBaru);
+            }
+        });
+    }
+}</code></pre>
+        </div>
+
+        <h2>Latihan 4a — <code>MuatRiwayatJob.java</code></h2>
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>solusi/MuatRiwayatJob.java</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="solusi/MuatRiwayatJob.java"><code>import java.util.*;
+import javax.swing.*;
+
+class MuatRiwayatJob extends Thread {
+    private RiwayatPanel panel;
+    private int idPermintaan;
+    private String filterRuang;
+
+    MuatRiwayatJob(RiwayatPanel panel, int idPermintaan, String filterRuang) {
+        this.panel = panel;
+        this.idPermintaan = idPermintaan;
+        this.filterRuang = filterRuang;
+    }
+
+    @Override
+    public void run() {
+        PeminjamanDao dao = new PeminjamanDao();
+        List&lt;Object[]&gt; daftar = dao.ambilRiwayat(filterRuang);
+        String galat = dao.galatTerakhir;
+        SwingUtilities.invokeLater(() -&gt; panel.terapkanHasil(idPermintaan, daftar, galat));
+    }
+}</code></pre>
+        </div>
+
+        <h2>Latihan 4b &amp; 5 — <code>RiwayatPanel.java</code></h2>
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>solusi/RiwayatPanel.java (baris 75–106)</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="solusi/RiwayatPanel.java" data-mulai="75" data-akhir="106"><code>    void muatData() {
+        idPermintaanAktif++;
+        modelTabel.setRowCount(0);
+        labelStatus.setText("Memuat riwayat peminjaman...");
+        labelStatus.setToolTipText(null);
+        tombolSegarkan.setEnabled(false);
+        String filter = String.valueOf(pilihFilter.getSelectedItem());
+        MuatRiwayatJob job = new MuatRiwayatJob(this, idPermintaanAktif, filter);
+        job.start();
+    }
+
+    void terapkanHasil(int idPermintaan, List&lt;Object[]&gt; baris, String galat) {
+        if (idPermintaan != idPermintaanAktif) {
+            return;
+        }
+        tombolSegarkan.setEnabled(true);
+        if (baris == null) {
+            labelStatus.setText("Gagal memuat riwayat. Arahkan kursor ke teks ini untuk detail.");
+            labelStatus.setToolTipText(galat);
+            return;
+        }
+        if (baris.isEmpty()) {
+            labelStatus.setText("Belum ada data peminjaman.");
+            return;
+        }
+        for (Object[] satuBaris : baris) {
+            modelTabel.addRow(satuBaris);
+        }
+        labelStatus.setText("Menampilkan " + baris.size() + " catatan peminjaman.");
+    }
+}</code></pre>
+        </div>
+
+        <div class="nav-bawah">
+          <a href="glosarium.html">← Sebelumnya: Glosarium</a>
+          <a href="index.html">Kembali ke Beranda</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

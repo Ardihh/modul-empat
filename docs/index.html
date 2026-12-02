@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda — Modul Latihan Thread dan JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Modul Latihan Thread dan JDBC (Java Swing)</h1>
+        <p>Modul ini dirancang sebagai latihan mandiri sebelum praktikum Pemrograman Berorientasi Objek. Kamu akan melengkapi aplikasi desktop <strong>Peminjaman Ruang Laboratorium Kampus</strong> agar dapat menyimpan data ke MySQL dan membaca riwayatnya tanpa membekukan jendela aplikasi.</p>
+
+        <div class="kotak-info">
+          <div class="kotak-judul">Unduh Proyek Starter Latihan</div>
+          <p>Unduh berkas starter yang sudah berisi tampilan Swing, model data, dan DAO, lalu lengkapi bagian bertanda <code>TODO 1</code> sampai <code>TODO 5</code>.</p>
+          <p><a href="unduh/Latihan_Peminjaman_Lab.zip" download>Unduh Latihan_Peminjaman_Lab.zip</a></p>
+        </div>
+
+        <h2>Tujuan Pembelajaran</h2>
+        <ul>
+          <li>Menghubungkan aplikasi Java Swing ke MySQL lokal menggunakan JDBC (<code>DriverManager.getConnection</code>).</li>
+          <li>Memisahkan pekerjaan database ke thread pekerja menggunakan <code>Runnable</code> dan turunan <code>Thread</code> agar Event Dispatch Thread (EDT) tetap responsif.</li>
+          <li>Mengembalikan pembaruan antarmuka ke EDT secara aman lewat <code>SwingUtilities.invokeLater(...)</code>.</li>
+          <li>Mengatur batas waktu interaksi dengan Swing <code>Timer</code> dan mencegah pengiriman ganda maupun hasil permintaan lama.</li>
+        </ul>
+
+        <h2>Prasyarat</h2>
+        <ul>
+          <li>Sudah memahami konsep dasar Java: <code>class</code>, pewarisan (<code>extends</code>), dan antarmuka (<code>implements</code>).</li>
+          <li>Terbiasa menjalankan program Java dan menggunakan debugger dasar di VS Code.</li>
+          <li>Memiliki JDK dan MySQL lokal yang aktif di komputer.</li>
+        </ul>
+
+        <h2>Pembagian Waktu (Total 120 Menit)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tahap</th>
+              <th>Fokus</th>
+              <th>Estimasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Persiapan &amp; Konsep</td>
+              <td>Impor SQL, pasang driver JDBC, pahami EDT vs thread pekerja</td>
+              <td>20 menit</td>
+            </tr>
+            <tr>
+              <td>Latihan 1 &amp; 2</td>
+              <td>Koneksi <code>KoneksiDb</code> dan hitung mundur 15 detik</td>
+              <td>25 menit</td>
+            </tr>
+            <tr>
+              <td>Latihan 3 (3a &amp; 3b)</td>
+              <td>Simpan peminjaman via <code>SimpanPeminjamanJob</code> (<code>Runnable</code>)</td>
+              <td>25 menit</td>
+            </tr>
+            <tr>
+              <td>Latihan 4 (4a &amp; 4b) &amp; 5</td>
+              <td>Muat riwayat via <code>MuatRiwayatJob</code> (<code>Thread</code>) dan filter penanda</td>
+              <td>35 menit</td>
+            </tr>
+            <tr>
+              <td>Latihan 6</td>
+              <td>Uji skenario lengkap dan verifikasi thread di debugger VS Code</td>
+              <td>15 menit</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Peta Proyek Latihan</h2>
+        <p>Diagram berikut menunjukkan hubungan antar-kelas pada aplikasi peminjaman ruang lab, serta batas antara Event Dispatch Thread (EDT) dan thread pekerja.</p>
+        <div class="diagram-wadah">
+          <svg viewBox="0 0 720 340" width="720" height="340" role="img" aria-labelledby="judul-diagram">
+            <title id="judul-diagram">Arsitektur kelas aplikasi peminjaman ruang laboratorium kampus</title>
+            <rect x="10" y="10" width="430" height="320" rx="6" fill="none" stroke="currentColor" stroke-dasharray="6 4" opacity="0.45"/>
+            <text x="24" y="34" font-size="13" font-weight="bold" fill="currentColor">Event Dispatch Thread (EDT — UI Swing)</text>
+            <rect x="460" y="10" width="250" height="320" rx="6" fill="none" stroke="currentColor" stroke-dasharray="6 4" opacity="0.45"/>
+            <text x="474" y="34" font-size="13" font-weight="bold" fill="currentColor">Thread Pekerja &amp; JDBC</text>
+
+            <rect x="28" y="56" width="170" height="52" rx="4" fill="var(--surface-alt)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="113" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">AppMain</text>
+            <text x="113" y="98" text-anchor="middle" font-size="11" fill="var(--muted)">CardLayout utama</text>
+
+            <rect x="28" y="136" width="170" height="52" rx="4" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="113" y="160" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">PanelDaftarRuang</text>
+            <text x="113" y="178" text-anchor="middle" font-size="11" fill="var(--muted)">Pilih ruang &amp; alat</text>
+
+            <rect x="236" y="136" width="184" height="58" rx="4" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="328" y="159" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">DialogKonfirmasi</text>
+            <text x="328" y="177" text-anchor="middle" font-size="11" fill="var(--muted)">TODO 2 &amp; TODO 3b (15 dtk)</text>
+
+            <rect x="236" y="236" width="184" height="58" rx="4" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="328" y="259" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">RiwayatPanel</text>
+            <text x="328" y="277" text-anchor="middle" font-size="11" fill="var(--muted)">TODO 4b &amp; TODO 5 (Filter)</text>
+
+            <rect x="480" y="136" width="210" height="58" rx="4" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="585" y="159" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">SimpanPeminjamanJob</text>
+            <text x="585" y="177" text-anchor="middle" font-size="11" fill="var(--muted)">TODO 3a (implements Runnable)</text>
+
+            <rect x="480" y="236" width="210" height="58" rx="4" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="585" y="259" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">MuatRiwayatJob</text>
+            <text x="585" y="277" text-anchor="middle" font-size="11" fill="var(--muted)">TODO 4a (extends Thread)</text>
+
+            <rect x="480" y="56" width="210" height="52" rx="4" fill="var(--surface-alt)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="585" y="79" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">PeminjamanDao &amp; KoneksiDb</text>
+            <text x="585" y="97" text-anchor="middle" font-size="11" fill="var(--muted)">TODO 1 → MySQL lab_kampus_db</text>
+
+            <line x1="113" y1="108" x2="113" y2="136" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="198" y1="162" x2="236" y2="162" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="113" y1="188" x2="236" y2="265" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="420" y1="165" x2="480" y2="165" stroke="var(--primary)" stroke-width="1.5"/>
+            <line x1="420" y1="265" x2="480" y2="265" stroke="var(--primary)" stroke-width="1.5"/>
+            <line x1="585" y1="136" x2="585" y2="108" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="650" y1="236" x2="650" y2="108" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="nav-bawah">
+          <span></span>
+          <a href="persiapan.html">Berikutnya: Persiapan Lingkungan →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

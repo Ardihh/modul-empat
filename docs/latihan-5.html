@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan 5: Penanda &amp; 3 Keadaan — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Latihan 5: Penanda Permintaan Terbaru dan 3 Keadaan <span class="penanda-todo">TODO 5</span></h1>
+        <p><strong>Berkas dan method:</strong> <code>RiwayatPanel.java</code> — method <code>terapkanHasil(int idPermintaan, List&lt;Object[]&gt; baris, String galat)</code>.</p>
+        <p><strong>Konsep terkait:</strong> <a href="konsep.html#penanda-permintaan">Membuang hasil permintaan lama &amp; tiga keadaan baca</a>.</p>
+
+        <h2>Apa yang Harus Terjadi</h2>
+        <ul>
+          <li>Pertama-tama, periksa apakah <code>idPermintaan != idPermintaanAktif</code>. Jika berbeda, langsung <code>return</code> tanpa menyentuh tombol, status, maupun tabel.</li>
+          <li>Jika cocok, aktifkan kembali <code>tombolSegarkan.setEnabled(true)</code>, lalu tangani ketiga keadaan hasil:
+            <ul>
+              <li><code>baris == null</code> (gagal): tampilkan pesan gagal pada <code>labelStatus</code> dan pasang <code>galat</code> sebagai tooltip dengan <code>labelStatus.setToolTipText(galat)</code>.</li>
+              <li><code>baris.isEmpty()</code> (kosong): biarkan tabel kosong dan tampilkan <code>"Belum ada data peminjaman."</code>.</li>
+              <li><code>baris</code> berisi: tambahkan setiap baris dengan <code>modelTabel.addRow(...)</code> dan tampilkan jumlah catatan di <code>labelStatus</code>.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>Simulasi 2: Hasil Permintaan Lama</h3>
+        <p>Simulasi ini memperagakan dua permintaan dengan durasi berbeda: Permintaan #1 (filter <em>Lab Jaringan B</em>, lambat) disusul Permintaan #2 (filter <em>Lab Pemrograman A</em>, cepat). Coba matikan centang pemeriksaan penanda untuk melihat bagaimana tabel tertimpa oleh hasil lama.</p>
+        <div id="sim-stale" class="kotak-simulasi">
+          <div class="sim-kontrol">
+            <label>
+              <input type="checkbox" id="sim-stale-cek" checked>
+              Periksa penanda permintaan (<code>idPermintaan == idPermintaanAktif</code>)
+            </label>
+          </div>
+          <div class="sim-kontrol">
+            <button type="button" id="sim-stale-mulai" class="sim-tombol">Jalankan dua permintaan</button>
+            <button type="button" id="sim-stale-reset" class="sim-tombol sekunder">Reset</button>
+            <strong id="sim-stale-aktif">idPermintaanAktif = 0</strong>
+          </div>
+
+          <div class="sim-jalur">
+            <div class="sim-label-jalur"><span id="sim-stale-p1">Permintaan #1</span></div>
+            <div class="sim-rel"><div id="sim-stale-bar1" class="sim-batang beku"></div></div>
+          </div>
+
+          <div class="sim-jalur">
+            <div class="sim-label-jalur"><span id="sim-stale-p2">Permintaan #2</span></div>
+            <div class="sim-rel"><div id="sim-stale-bar2" class="sim-batang"></div></div>
+          </div>
+
+          <p><strong>Isi tabel saat ini:</strong> <span id="sim-stale-tabel">(Tabel kosong)</span></p>
+          <div id="sim-stale-status" class="sim-status" aria-live="polite"></div>
+        </div>
+
+        <h2>Kerangka Kode</h2>
+        <div class="blok-kode">
+          <div class="bilah-kode">
+            <span>starter/RiwayatPanel.java (baris 80–84)</span>
+            <button type="button" class="tombol-salin">Salin</button>
+          </div>
+          <pre class="kode-java" data-sumber="starter/RiwayatPanel.java" data-mulai="80" data-akhir="84"><code>    void terapkanHasil(int idPermintaan, List&lt;Object[]&gt; baris, String galat) {
+        // TODO 5 — Abaikan jika idPermintaan != idPermintaanAktif.
+        // Aktifkan tombolSegarkan, lalu tangani gagal (null), kosong, atau berisi.
+    }
+}</code></pre>
+        </div>
+
+        <h2>Petunjuk Bertingkat</h2>
+        <details class="petunjuk">
+          <summary>Petunjuk 1 — Arah berpikir</summary>
+          <p>Urutan pengecekan sangat menentukan: penanda permintaan harus diperiksa paling awal sebelum mengaktifkan tombol atau menulis ke tabel. Setelah itu, pisahkan kasus <code>null</code> terlebih dahulu sebelum memanggil <code>isEmpty()</code> agar tidak memicu <code>NullPointerException</code>.</p>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 2 — Kelas, method, dan langkah</summary>
+          <ol>
+            <li><code>if (idPermintaan != idPermintaanAktif) return;</code></li>
+            <li><code>tombolSegarkan.setEnabled(true);</code></li>
+            <li>Cek <code>if (baris == null)</code> → ubah <code>labelStatus</code> dan pasang tooltip <code>galat</code>, lalu <code>return</code>.</li>
+            <li>Cek <code>if (baris.isEmpty())</code> → ubah <code>labelStatus</code>, lalu <code>return</code>.</li>
+            <li>Loop <code>for (Object[] satuBaris : baris)</code> dan panggil <code>modelTabel.addRow(satuBaris)</code>, lalu tampilkan jumlahnya.</li>
+          </ol>
+        </details>
+        <details class="petunjuk">
+          <summary>Petunjuk 3 — Kerangka dengan inti dikosongkan</summary>
+          <div class="blok-kode">
+            <div class="bilah-kode">
+              <span>Kerangka terapkanHasil()</span>
+              <button type="button" class="tombol-salin">Salin</button>
+            </div>
+            <pre class="kode-java"><code>void terapkanHasil(int idPermintaan, List&lt;Object[]&gt; baris, String galat) {
+    if (idPermintaan != idPermintaanAktif) {
+        return;
+    }
+    tombolSegarkan.setEnabled(true);
+    if (baris == null) {
+        labelStatus.setText("Gagal memuat riwayat.");
+        labelStatus.setToolTipText(___);
+        return;
+    }
+    if (baris.isEmpty()) {
+        labelStatus.setText("Belum ada data peminjaman.");
+        return;
+    }
+    for (Object[] satuBaris : baris) {
+        modelTabel.addRow(___);
+    }
+    labelStatus.setText("Menampilkan " + baris.size() + " catatan peminjaman.");
+}</code></pre>
+          </div>
+        </details>
+
+        <h2>Cek Hasil</h2>
+        <p>Buka halaman <strong>Riwayat Peminjaman</strong>, ganti filter ruang beberapa kali, dan pastikan baris yang tampil selalu sesuai dengan filter terakhir yang dipilih.</p>
+
+        <h2>Kesalahan Umum</h2>
+        <ul>
+          <li><strong>Memeriksa <code>baris.isEmpty()</code> sebelum <code>baris == null</code>:</strong> menyebabkan <code>NullPointerException</code> ketika koneksi database gagal.</li>
+          <li><strong>Mengaktifkan <code>tombolSegarkan</code> sebelum memeriksa <code>idPermintaan</code>:</strong> membuat tombol aktif lebih cepat saat permintaan terbaru masih berjalan.</li>
+          <li><strong>Lupa membersihkan atau mengabaikan hasil lama:</strong> data filter sebelumnya muncul menimpa filter yang sedang dipilih pengguna.</li>
+        </ul>
+
+        <div class="nav-bawah">
+          <a href="latihan-4.html">← Sebelumnya: Latihan 4</a>
+          <a href="latihan-6.html">Berikutnya: Latihan 6 →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

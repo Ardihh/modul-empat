@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glosarium — Modul Thread &amp; JDBC</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
+  <div class="bilah-mobile">
+    <span><strong>Modul Thread &amp; JDBC</strong></span>
+    <button type="button" class="tombol-menu" aria-expanded="false" aria-controls="nav-samping">Menu</button>
+  </div>
+  <div class="tata-letak">
+    <nav id="nav-samping" class="nav-samping" aria-label="Navigasi modul">
+      <p class="nav-judul">Thread &amp; JDBC (Java Swing)</p>
+      <p class="nav-sub">Latihan Peminjaman Ruang Lab</p>
+      <p class="nav-grup">Pengantar</p>
+      <ul class="nav-daftar">
+        <li><a href="index.html">Beranda &amp; Peta Proyek</a></li>
+        <li><a href="persiapan.html">Persiapan Lingkungan</a></li>
+        <li><a href="konsep.html">Konsep Dasar</a></li>
+      </ul>
+      <p class="nav-grup">Latihan (120 Menit)</p>
+      <ul class="nav-daftar">
+        <li><a href="latihan-1.html">Latihan 1: Koneksi JDBC</a></li>
+        <li><a href="latihan-2.html">Latihan 2: Batas Waktu 15 Detik</a></li>
+        <li><a href="latihan-3.html">Latihan 3: Simpan via Runnable</a></li>
+        <li><a href="latihan-4.html">Latihan 4: Riwayat via Thread</a></li>
+        <li><a href="latihan-5.html">Latihan 5: Penanda &amp; 3 Keadaan</a></li>
+        <li><a href="latihan-6.html">Latihan 6: Lembar Uji &amp; Debugger</a></li>
+      </ul>
+      <p class="nav-grup">Rujukan</p>
+      <ul class="nav-daftar">
+        <li><a href="galat.html">Daftar Galat Umum</a></li>
+        <li><a href="glosarium.html">Glosarium</a></li>
+        <li><a href="pembahasan.html">Pembahasan (baca setelah mencoba sendiri)</a></li>
+      </ul>
+    </nav>
+
+    <main id="konten-utama" class="konten-utama">
+      <div class="wadah-baca">
+        <h1>Glosarium</h1>
+        <p>Daftar ringkas istilah yang digunakan sepanjang modul latihan ini.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Istilah</th>
+              <th>Penjelasan Singkat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Event Dispatch Thread (EDT)</strong></td>
+              <td>Thread tunggal milik Java Swing yang menangani seluruh event input dan pembaruan komponen UI.</td>
+            </tr>
+            <tr>
+              <td><strong>Thread Pekerja</strong></td>
+              <td>Thread tambahan di luar EDT yang menjalankan tugas lambat seperti query database agar UI tidak membeku.</td>
+            </tr>
+            <tr>
+              <td><strong><code>Runnable</code></strong></td>
+              <td>Antarmuka fungsional Java dengan satu method <code>run()</code> yang merepresentasikan tugas untuk dijalankan oleh sebuah <code>Thread</code>.</td>
+            </tr>
+            <tr>
+              <td><strong><code>Thread.start()</code></strong></td>
+              <td>Method untuk memulai thread baru di JVM dan mengeksekusi <code>run()</code> secara bersamaan.</td>
+            </tr>
+            <tr>
+              <td><strong><code>SwingUtilities.invokeLater</code></strong></td>
+              <td>Method untuk menjadwalkan pembaruan komponen Swing agar dieksekusi di EDT setelah thread pekerja selesai.</td>
+            </tr>
+            <tr>
+              <td><strong><code>SwingUtilities.isEventDispatchThread</code></strong></td>
+              <td>Method pemeriksa apakah baris kode saat ini sedang berjalan di EDT (<code>true</code>) atau di thread lain (<code>false</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Swing <code>Timer</code></strong></td>
+              <td>Kelas pengatur waktu di paket <code>javax.swing</code> yang memanggil listener secara periodik di EDT.</td>
+            </tr>
+            <tr>
+              <td><strong><code>System.nanoTime()</code></strong></td>
+              <td>Penghitung waktu resolusi tinggi yang cocok untuk mengukur selisih durasi atau batas waktu secara monotonik.</td>
+            </tr>
+            <tr>
+              <td><strong>JDBC</strong></td>
+              <td>Antarmuka standar Java untuk menghubungkan aplikasi dengan database relasional seperti MySQL.</td>
+            </tr>
+            <tr>
+              <td><strong><code>PreparedStatement</code></strong></td>
+              <td>Objek JDBC untuk menjalankan perintah SQL berparameter (<code>?</code>) secara aman dan berulang.</td>
+            </tr>
+            <tr>
+              <td><strong>Try-with-resources</strong></td>
+              <td>Sintaks <code>try (...)</code> di Java yang otomatis menutup objek seperti <code>Connection</code> dan <code>ResultSet</code> setelah blok selesai.</td>
+            </tr>
+            <tr>
+              <td><strong>Commit &amp; Rollback</strong></td>
+              <td>Perintah transaksi database untuk mengesahkan seluruh perubahan (<code>commit</code>) atau membatalkan semuanya jika terjadi gagal (<code>rollback</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="nav-bawah">
+          <a href="galat.html">← Sebelumnya: Daftar Galat</a>
+          <a href="pembahasan.html">Berikutnya: Pembahasan →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>
