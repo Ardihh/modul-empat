@@ -67,31 +67,39 @@ class DialogKonfirmasi extends JDialog {
     }
 
     private boolean hitungMundur() {
-        // TODO 2 — Perbarui labelHitungMundur tiap detak timer dan tangani waktu habis tepat satu kali.
-        return masihAktif;
+        // TODO 2 — Perbarui labelHitungMundur tiap detak timer.
+        // Jika masihAktif false, kembalikan false.
+        // Jika waktu habis, hentikan sekali, tutup dialog, kembali ke daftar ruang,
+        // dan tampilkan satu pesan waktu habis.
+        throw new UnsupportedOperationException("TODO 2 belum diselesaikan.");
     }
 
     private void kirimPeminjaman() {
-        // TODO 3b — Periksa batas waktu, cegah klik ganda, lalu mulai thread SimpanPeminjamanJob.
+        // TODO 3b — Periksa batas waktu sebelum membuat tugas.
+        // Cegah klik ganda, nonaktifkan tombol, lalu jalankan
+        // SimpanPeminjamanJob melalui new Thread(...).start().
+        throw new UnsupportedOperationException("TODO 3b belum diselesaikan.");
     }
 
     void tampilkanSukses(int id) {
-        dispose();
+        this.dispose();
         frame.tampilkanDaftarRuang();
+        Object[] notifikasi = new Object[]{"Nomor catatan", id};
         JOptionPane.showMessageDialog(
                 frame,
-                "Peminjaman #" + id + " berhasil dicatat ke database.",
-                "Peminjaman Dicatat",
-                JOptionPane.INFORMATION_MESSAGE);
+                notifikasi[0] + ": " + notifikasi[1] + ".",
+                "Penyimpanan Selesai",
+                JOptionPane.PLAIN_MESSAGE);
     }
 
     void tampilkanError(String pesanGalat) {
-        dispose();
-        JOptionPane.showMessageDialog(
-                frame,
-                "Gagal menyimpan peminjaman.\n" + pesanGalat,
-                "Peminjaman Gagal",
-                JOptionPane.ERROR_MESSAGE);
+        this.setModal(false);
+        this.setVisible(false);
+        this.dispose();
+        String isiPesan = "Penyimpanan tidak diterima.\n" + pesanGalat;
+        JOptionPane pesan = new JOptionPane(isiPesan, JOptionPane.ERROR_MESSAGE);
+        JDialog jendela = pesan.createDialog(frame, "Catatan Gagal");
+        jendela.setVisible(true);
     }
 
     private class PenutupDialog extends WindowAdapter {

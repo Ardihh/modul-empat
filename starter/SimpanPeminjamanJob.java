@@ -1,7 +1,6 @@
 import javax.swing.*;
 
-// TODO 3a — Implementasikan Runnable dan tambahkan @Override pada run().
-public class SimpanPeminjamanJob {
+public class SimpanPeminjamanJob implements Runnable {
     private Peminjaman data;
     private DialogKonfirmasi dialog;
 
@@ -10,8 +9,10 @@ public class SimpanPeminjamanJob {
         this.data = data;
     }
 
+    @Override
     public void run() {
-        // TODO 3a — Jalankan simpan peminjaman lewat PeminjamanDao di thread pekerja.
-        // Kirim hasil sukses atau galat ke dialog melalui SwingUtilities.invokeLater(...).
+        // TODO 3a — Jalankan PeminjamanDao.simpan di thread pekerja.
+        // Kirim hasil ke dialog hanya melalui SwingUtilities.invokeLater.
+        throw new UnsupportedOperationException("TODO 3a belum diselesaikan.");
     }
 }

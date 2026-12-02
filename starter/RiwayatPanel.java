@@ -40,21 +40,20 @@ class RiwayatPanel extends JPanel {
         atas.add(panelFilter, BorderLayout.EAST);
         add(atas, BorderLayout.NORTH);
 
-        JTable tabelData = new JTable(modelTabel) {
-            @Override
-            public String getToolTipText(java.awt.event.MouseEvent e) {
-                int baris = rowAtPoint(e.getPoint());
-                int kolom = columnAtPoint(e.getPoint());
-                return baris < 0 || kolom < 0 ? null : String.valueOf(getValueAt(baris, kolom));
-            }
-        };
-        tabelData.setRowHeight(28);
-        tabelData.setFillsViewportHeight(true);
+        JTable tabelData = new JTable(modelTabel);
+        tabelData.setRowHeight(30);
+        tabelData.setShowHorizontalLines(true);
+        tabelData.setShowVerticalLines(false);
         tabelData.setGridColor(GayaUi.GARIS);
-        tabelData.setPreferredScrollableViewportSize(new Dimension(760, 240));
-        int[] lebar = {42, 145, 145, 130, 210, 88};
-        for (int i = 0; i < lebar.length; i++) {
-            tabelData.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
+        tabelData.getTableHeader().setReorderingAllowed(false);
+        int[] ukuranKolom = {42, 145, 145, 130, 210, 88};
+        java.util.List<Integer> urutanLebar = new java.util.ArrayList<>();
+        for (int ukuran : ukuranKolom) {
+            urutanLebar.add(Integer.valueOf(ukuran));
+        }
+        for (int nomor = 0; nomor < urutanLebar.size(); nomor++) {
+            tabelData.getColumnModel().getColumn(nomor)
+                    .setPreferredWidth(urutanLebar.get(nomor).intValue());
         }
 
         JPanel tengah = GayaUi.panelPolos(new BorderLayout(0, 8));
@@ -73,12 +72,15 @@ class RiwayatPanel extends JPanel {
     }
 
     void muatData() {
-        // TODO 4b — Naikkan idPermintaanAktif, kosongkan tabel, ubah status,
-        // nonaktifkan tombolSegarkan, lalu jalankan MuatRiwayatJob.
+        // TODO 4b — Naikkan idPermintaanAktif dan bersihkan tabel/status.
+        // Nonaktifkan tombol Segarkan, lalu mulai MuatRiwayatJob.
+        throw new UnsupportedOperationException("TODO 4b belum diselesaikan.");
     }
 
     void terapkanHasil(int idPermintaan, List<Object[]> baris, String galat) {
         // TODO 5 — Abaikan jika idPermintaan != idPermintaanAktif.
-        // Aktifkan tombolSegarkan, lalu tangani gagal (null), kosong, atau berisi.
+        // Untuk permintaan aktif: aktifkan tombol, lalu tangani gagal, kosong,
+        // dan berisi sesuai hasil PeminjamanDao.
+        throw new UnsupportedOperationException("TODO 5 belum diselesaikan.");
     }
 }

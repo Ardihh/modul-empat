@@ -1,8 +1,7 @@
 import java.util.*;
 import javax.swing.*;
 
-// TODO 4a — Warisi Thread dan beri @Override pada run().
-class MuatRiwayatJob {
+class MuatRiwayatJob extends Thread {
     private RiwayatPanel panel;
     private int idPermintaan;
     private String filterRuang;
@@ -13,8 +12,9 @@ class MuatRiwayatJob {
         this.filterRuang = filterRuang;
     }
 
+    @Override
     public void run() {
-        // TODO 4a — Baca daftar riwayat lewat PeminjamanDao di thread pekerja.
-        // Kirim idPermintaan, daftar hasil, dan galatTerakhir ke panel melalui EDT.
+        // TODO 4a: buat satu PeminjamanDao, ambil data, lalu laporkan ke EDT.
+        throw new UnsupportedOperationException("TODO 4a belum diselesaikan.");
     }
 }

@@ -1,5 +1,13 @@
-import java.sql.*;
-import java.util.*;
+/*
+ * Akses peminjaman melalui JDBC.
+ */
+import java.sql.Connection; // koneksi transaksi
+import java.sql.PreparedStatement; // kueri parameter
+import java.sql.ResultSet; // data hasil
+import java.sql.SQLException; // kegagalan JDBC
+import java.sql.Statement; // key ID
+import java.util.ArrayList; // wadah baris
+import java.util.List; // tipe daftar
 
 public class PeminjamanDao {
     String galatTerakhir;
@@ -51,27 +59,33 @@ public class PeminjamanDao {
     }
 
     public List<Object[]> ambilRiwayat(String filterRuang) {
-        final String kueri = "SELECT p.id, p.waktu_pinjam, p.nama_ruang, p.nama_peminjam, p.durasi_menit, "
-                + "GROUP_CONCAT(a.nama_alat ORDER BY a.nama_alat SEPARATOR ', ') AS alat "
-                + "FROM peminjaman p LEFT JOIN peminjaman_alat a ON a.peminjaman_id = p.id "
-                + "WHERE (? = 'Semua ruang' OR p.nama_ruang = ?) "
-                + "GROUP BY p.id, p.waktu_pinjam, p.nama_ruang, p.nama_peminjam, p.durasi_menit "
-                + "ORDER BY p.waktu_pinjam DESC, p.id DESC";
+        final String kueri = ""
+                + "SELECT h.id, h.waktu_pinjam, h.nama_ruang, h.nama_peminjam, h.durasi_menit, "
+                + "GROUP_CONCAT(DISTINCT b.nama_alat SEPARATOR ' | ') AS alat "
+                + "FROM peminjaman h "
+                + "LEFT OUTER JOIN peminjaman_alat b ON b.peminjaman_id = h.id "
+                + "WHERE (h.nama_ruang = ? OR ? = 'Semua ruang') "
+                + "GROUP BY h.id, h.waktu_pinjam, h.nama_ruang, h.nama_peminjam, h.durasi_menit "
+                + "ORDER BY h.waktu_pinjam DESC";
         List<Object[]> hasil = new ArrayList<Object[]>();
         try (Connection conn = KoneksiDb.bukaKoneksi();
              PreparedStatement ps = conn.prepareStatement(kueri)) {
             ps.setString(1, filterRuang);
             ps.setString(2, filterRuang);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    String alat = rs.getString("alat");
-                    hasil.add(new Object[] {
-                        rs.getInt("id"),
-                        rs.getString("waktu_pinjam"),
-                        rs.getString("nama_ruang"),
-                        rs.getString("nama_peminjam"),
-                        alat == null ? "-" : alat,
-                        rs.getInt("durasi_menit") + " menit"
+            ResultSet lembar = ps.executeQuery();
+            try (lembar) {
+                for (; lembar.next(); ) {
+                    String namaAlatGabung = lembar.getString("alat");
+                    if (namaAlatGabung == null) {
+                        namaAlatGabung = "Tidak ada";
+                    }
+                    hasil.add(new Object[]{
+                        lembar.getInt(1),
+                        lembar.getString(2),
+                        lembar.getString(3),
+                        lembar.getString(4),
+                        lembar.getInt(5) + " menit",
+                        namaAlatGabung
                     });
                 }
             }

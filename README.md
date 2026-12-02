@@ -6,10 +6,9 @@ Repositori ini berisi situs web statis modul latihan Pemrograman Berorientasi Ob
 
 ## Struktur Folder
 
-- `docs/` — Berkas situs web statis yang diterbitkan melalui GitHub Pages (HTML, CSS, JS, dan `unduh/Latihan_Peminjaman_Lab.zip`).
+- `docs/` — Berkas situs web statis yang diterbitkan melalui GitHub Pages (HTML, CSS, JS, dan SVG).
 - `starter/` — Proyek Java starter untuk latihan (berisi `TODO 1` sampai `TODO 5`).
-- `solusi/` — Proyek Java penyelesaian lengkap yang terverifikasi kompilasinya dengan `javac`.
-- `scripts/` — Skrip Node.js tanpa dependensi eksternal (`sinkron-kode.js` untuk menyalin potongan kode ke HTML, dan `cek-bocor.js` untuk verifikasi kebersihan repositori).
+- `scripts/` — Skrip Node.js tanpa dependensi eksternal untuk sinkronisasi kode dan pemeriksaan kebocoran.
 
 ## Menjalankan Situs Secara Lokal
 
